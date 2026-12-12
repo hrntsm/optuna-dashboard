@@ -21,7 +21,7 @@ import {
 } from "@optuna/react"
 import * as Optuna from "@optuna/types"
 import init, { wasm_fanova_calculate } from "optuna"
-import React, { FC, useContext, useState, useEffect } from "react"
+import { FC, useContext, useEffect, useState } from "react"
 import { Link, useParams } from "react-router-dom"
 import { StorageContext } from "./StorageProvider"
 
@@ -29,21 +29,33 @@ export const StudyDetail: FC<{
   toggleColorMode: () => void
 }> = ({ toggleColorMode }) => {
   const theme = useTheme()
-  const { idx } = useParams<{ idx: string }>()
-  const idxNumber = parseInt(idx || "", 10)
+  const { studyId } = useParams<{ studyId: string }>()
+  const studyIdNumber = Number(studyId)
 
-  const { storage } = useContext(StorageContext)
+  const { storage, reportError } = useContext(StorageContext)
   const [study, setStudy] = useState<Optuna.Study | null>(null)
   useEffect(() => {
+    let active = true
     const fetchStudy = async () => {
       if (storage === null) {
         return
       }
-      const study = await storage.getStudy(idxNumber)
-      setStudy(study)
+      try {
+        const study = await storage.getStudy(studyIdNumber)
+        if (active) {
+          setStudy(study)
+        }
+      } catch (error) {
+        if (active) {
+          reportError(error)
+        }
+      }
     }
-    fetchStudy()
-  }, [storage, idxNumber])
+    void fetchStudy()
+    return () => {
+      active = false
+    }
+  }, [reportError, storage, studyIdNumber])
 
   const [importance, setImportance] = useState<Optuna.ParamImportance[][]>([])
   const filterFunc = (trial: Optuna.Trial, objectiveId: number): boolean => {

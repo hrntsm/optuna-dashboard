@@ -14,7 +14,7 @@ Installation
 Prerequisite
 ~~~~~~~~~~~~
 
-Optuna Dashboard supports Python 3.8 or newer.
+Optuna Dashboard supports Python 3.10 or newer.
 
 
 Installing from PyPI
@@ -39,11 +39,11 @@ Please clone the git repository and execute following commands to build sdist pa
 
 .. code-block:: console
 
-   # Node.js v20 is required to compile TypeScript files.
+   # Node.js v22 is required to compile TypeScript files.
    $ make tslib
    $ cd optuna_dashboard
-   $ npm install
-   $ npm run build:prd
+   $ pnpm install
+   $ pnpm run build:prd
    $ cd ..
    $ python -m build --sdist
 
@@ -232,4 +232,3 @@ or install the code-server extension via `Open VSX <https://open-vsx.org/extensi
 
 To use, right-click the SQLite3 files (``*.db`` or ``*.sqlite3``) in the file explorer and select the "Open in Optuna Dashboard" from the dropdown menu.
 This extension leverages the browser-only version of Optuna Dashboard, so the same limitations apply.
-

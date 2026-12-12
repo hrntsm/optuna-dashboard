@@ -5,6 +5,20 @@
   "version": "0.0.1",
   "description": "Loaders for Optuna storages",
   "main": "pkg/index.js",
+  "exports": {
+    ".": {
+      "types": "./pkg/index.d.ts",
+      "import": "./pkg/index.js"
+    },
+    "./worker-client": {
+      "types": "./pkg/worker_client.d.ts",
+      "import": "./pkg/worker_client.js"
+    },
+    "./sqlite-wasm": {
+      "types": "./pkg/sqlite_wasm.d.ts",
+      "import": "./pkg/sqlite_wasm.js"
+    }
+  },
   "scripts": {
     "build": "tsc -d",
     "test": "node --test"
@@ -26,7 +40,7 @@
     "@sqlite.org/sqlite-wasm": "^3.45.1-build1"
   },
   "devDependencies": {
-    "@optuna/types": "../types/",
-    "typescript": "^5.7.3"
+    "@optuna/types": "workspace:*",
+    "typescript": "catalog:"
   }
 }

@@ -11,22 +11,25 @@ import {
   useTheme,
 } from "@mui/material"
 import Grid from "@mui/material/Grid"
-import React, { FC, useMemo } from "react"
+import { PlotEdf } from "@optuna/react"
+import { FC, useMemo } from "react"
 import { Link, useParams } from "react-router-dom"
 
 import { useConstants } from "../constantsProvider"
 import { useLLMIsAvailable } from "../hooks/useAPIMeta"
 import { useLatestStudyDetail } from "../hooks/useLatestStudyDetail"
-import { useStudyIsPreferential, useStudyName } from "../state"
+import {
+  usePlotlyColorTheme,
+  useStudyIsPreferential,
+  useStudyName,
+} from "../state"
 import { AppDrawer } from "./AppDrawer"
 import { GraphByLLM } from "./GraphByLLM"
 import { Contour } from "./GraphContour"
-import { GraphEdf } from "./GraphEdf"
 import { GraphRank } from "./GraphRank"
 import { GraphSlice } from "./GraphSlice"
 import { StudyNote } from "./Note"
 import { PreferentialAnalytics } from "./Preferential/PreferentialAnalytics"
-import { PreferentialGraph } from "./Preferential/PreferentialGraph"
 import { PreferentialHistory } from "./Preferential/PreferentialHistory"
 import { PreferentialTrials } from "./Preferential/PreferentialTrials"
 import { StudyHistory } from "./StudyHistory"
@@ -41,7 +44,6 @@ type PageId =
   | "trialSelection"
   | "note"
   | "preferenceHistory"
-  | "graph"
 
 export const useURLVars = (): number => {
   const { studyId } = useParams<{ studyId: string }>()
@@ -64,6 +66,7 @@ export const StudyDetail: FC<{
   const studyId = useURLVars()
   const studyName = useStudyName(studyId)
   const isPreferential = useStudyIsPreferential(studyId)
+  const colorTheme = usePlotlyColorTheme(theme.palette.mode)
 
   const studyDetail = useLatestStudyDetail({
     studyId: studyId,
@@ -133,7 +136,11 @@ export const StudyDetail: FC<{
                 <Grid item xs={6} key={i}>
                   <Card>
                     <CardContent>
-                      <GraphEdf studies={[studyDetail]} objectiveId={i} />
+                      <PlotEdf
+                        studies={[studyDetail]}
+                        objectiveId={i}
+                        colorTheme={colorTheme}
+                      />
                     </CardContent>
                   </Card>
                 </Grid>
@@ -199,18 +206,6 @@ export const StudyDetail: FC<{
           latestNote={studyDetail.note}
           cardSx={{ flexGrow: 1 }}
         />
-      </Box>
-    )
-  } else if (page === "graph") {
-    content = (
-      <Box
-        component="div"
-        sx={{
-          height: `calc(100vh - ${theme.spacing(8)})`,
-          padding: theme.spacing(2),
-        }}
-      >
-        <PreferentialGraph studyDetail={studyDetail} />
       </Box>
     )
   } else if (page === "preferenceHistory") {

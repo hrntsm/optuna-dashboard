@@ -13,41 +13,51 @@ $(RUSTLIB_OUT): rustlib/src/*.rs rustlib/Cargo.toml
 	rustlib/build.sh
 
 vscode/assets/bundle.js: $(RUSTLIB_OUT) $(STANDALONE_SRC) tslib
-	cd standalone_app && npm install && npm run build:vscode
+	pnpm install --frozen-lockfile
+	pnpm --filter optuna-dashboard-wasm run build:vscode
 
 $(DASHBOARD_TS_OUT): $(DASHBOARD_TS_SRC) tslib
-	cd optuna_dashboard && npm install && npm run build:$(MODE)
+	pnpm install --frozen-lockfile
+	pnpm --filter @optuna/optuna-dashboard run build:$(MODE)
 
 .PHONY: tslib
 tslib:
-	cd tslib/types && npm i && npm run build
-	cd tslib/storage && npm i && npm run build
-	cd tslib/react && npm i && npm run build
+	pnpm install --frozen-lockfile
+	pnpm --filter @optuna/types run build
+	pnpm --filter @optuna/storage run build
+	pnpm --filter @optuna/react run build
 
 .PHONY: tslib-test
 tslib-test: tslib
-	cd tslib/react/test && python generate_assets.py && npm run test
-	cd tslib/storage/test && python generate_assets.py && npm run test
+	cd tslib/react/test && python generate_assets.py
+	pnpm --filter @optuna/react run test
+	cd tslib/storage/test && python generate_assets.py
+	pnpm --filter @optuna/storage run test
 
 .PHONY: serve-browser-app
 serve-browser-app: tslib $(RUSTLIB_OUT)
-	cd standalone_app && npm i && npm run watch
+	pnpm install
+	pnpm --filter optuna-dashboard-wasm run watch
 
 .PHONY: vscode-extension
 vscode-extension: vscode/assets/bundle.js
-	cd vscode && npm i && npm run vscode:prepublish && vsce package
+	pnpm install --frozen-lockfile
+	pnpm --filter optuna-dashboard run vscode:prepublish
+	cd vscode && pnpm dlx @vscode/vsce package --no-dependencies
 
 .PHONY: jupyterlab-extension
 jupyterlab-extension: tslib
-	cd optuna_dashboard && npm install && npm run build:pkg
+	pnpm install --frozen-lockfile
+	pnpm --filter @optuna/optuna-dashboard run build:pkg
 	rm -rf jupyterlab/jupyterlab_optuna/vendor/
 	mkdir -p jupyterlab/jupyterlab_optuna/vendor/
 	rsync -a --exclude=node_modules --exclude=pkg --exclude=ts --exclude=types --exclude=public optuna_dashboard/ jupyterlab/jupyterlab_optuna/vendor/optuna_dashboard/
-	cd jupyterlab && uv run jlpm install && uv run jlpm run build:prod && uv run python -m build --wheel
+	cd jupyterlab && uv run --no-sync jlpm install --immutable && uv run --no-sync jlpm run build:prod && uv run python -m build --wheel
 
 .PHONY: python-package
 python-package: pyproject.toml tslib
-	cd optuna_dashboard && npm i && npm run build:prd
+	pnpm install --frozen-lockfile
+	pnpm --filter @optuna/optuna-dashboard run build:prd
 	uv build
 
 .PHONY: docs
@@ -56,7 +66,7 @@ docs: docs/conf.py $(RST_FILES)
 
 .PHONY: fmt
 fmt:
-	npm run fmt
+	pnpm run fmt
 	uv run ruff format ./optuna_dashboard/ ./python_tests/ ./e2e_tests/ ./jupyterlab/
 	uv run ruff check --fix ./optuna_dashboard/ ./python_tests/ ./e2e_tests/ ./jupyterlab/
 

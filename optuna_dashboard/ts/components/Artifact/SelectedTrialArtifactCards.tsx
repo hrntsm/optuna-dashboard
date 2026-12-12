@@ -15,17 +15,13 @@ import {
   Typography,
   useTheme,
 } from "@mui/material"
-import React, { FC, useMemo, useState } from "react"
+import { FC, useMemo, useState } from "react"
 
 import { StudyDirection } from "@optuna/types"
 import { StudyDetail, Trial } from "ts/types/optuna"
 import { ArtifactCardMedia } from "./ArtifactCardMedia"
 import { useDeleteArtifactDialog } from "./DeleteArtifactDialog"
 import { isTableArtifact, useTableArtifactModal } from "./TableArtifactViewer"
-import {
-  isThreejsArtifact,
-  useThreejsArtifactModal,
-} from "./ThreejsArtifactViewer"
 
 export const SelectedTrialArtifactCards: FC<{
   study: StudyDetail
@@ -34,8 +30,6 @@ export const SelectedTrialArtifactCards: FC<{
   const theme = useTheme()
   const [openDeleteArtifactDialog, renderDeleteArtifactDialog] =
     useDeleteArtifactDialog()
-  const [openThreejsArtifactModal, renderThreejsArtifactModal] =
-    useThreejsArtifactModal()
   const [openTableArtifactModal, renderTableArtifactModal] =
     useTableArtifactModal()
   const isArtifactModifiable = (trial: Trial) => {
@@ -133,10 +127,11 @@ export const SelectedTrialArtifactCards: FC<{
               sx={{
                 marginBottom: theme.spacing(2),
                 width: width,
+                minHeight: `calc(${height} + ${theme.spacing(6)})`,
                 margin: theme.spacing(0, 1, 1, 0),
                 display: "flex",
                 flexDirection: "column",
-                alignItems: "center",
+                alignItems: "stretch",
                 border: border,
               }}
             >
@@ -149,42 +144,29 @@ export const SelectedTrialArtifactCards: FC<{
                 sx={{
                   display: "flex",
                   flexDirection: "row",
+                  alignItems: "center",
+                  boxSizing: "border-box",
+                  mt: "auto",
                   padding: `${theme.spacing(1)} !important`,
+                  width: "100%",
                 }}
               >
                 <Typography
                   sx={{
                     p: theme.spacing(0.5, 0),
                     flexGrow: 1,
-                    wordBreak: "break-all",
-                    maxWidth: `calc(100% - ${theme.spacing(
-                      4 +
-                        (isThreejsArtifact(artifact) ? 4 : 0) +
-                        (isArtifactModifiable(trial) ? 4 : 0)
-                    )})`,
+                    minWidth: 0,
+                    overflowWrap: "anywhere",
                   }}
                 >
                   {"Trial id: " + trial.number}
                 </Typography>
-                {isThreejsArtifact(artifact) ? (
-                  <IconButton
-                    aria-label="show artifact 3d model"
-                    size="small"
-                    color="inherit"
-                    sx={{ margin: "auto 0" }}
-                    onClick={() => {
-                      openThreejsArtifactModal(urlPath, artifact)
-                    }}
-                  >
-                    <FullscreenIcon />
-                  </IconButton>
-                ) : null}
                 {isTableArtifact(artifact) ? (
                   <IconButton
                     aria-label="show artifact table"
                     size="small"
                     color="inherit"
-                    sx={{ margin: "auto 0" }}
+                    sx={{ flexShrink: 0 }}
                     onClick={() => {
                       openTableArtifactModal(urlPath, artifact)
                     }}
@@ -197,7 +179,7 @@ export const SelectedTrialArtifactCards: FC<{
                     aria-label="delete artifact"
                     size="small"
                     color="inherit"
-                    sx={{ margin: "auto 0" }}
+                    sx={{ flexShrink: 0 }}
                     onClick={() => {
                       openDeleteArtifactDialog({
                         type: "trial",
@@ -215,7 +197,7 @@ export const SelectedTrialArtifactCards: FC<{
                   size="small"
                   color="inherit"
                   download={artifact.filename}
-                  sx={{ margin: "auto 0" }}
+                  sx={{ flexShrink: 0 }}
                   href={urlPath}
                 >
                   <DownloadIcon />
@@ -226,7 +208,6 @@ export const SelectedTrialArtifactCards: FC<{
         })}
       </Box>
       {renderDeleteArtifactDialog()}
-      {renderThreejsArtifactModal()}
       {renderTableArtifactModal()}
     </>
   )

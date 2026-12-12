@@ -8,9 +8,10 @@ import {
 import blue from "@mui/material/colors/blue"
 import pink from "@mui/material/colors/pink"
 import { SnackbarProvider } from "notistack"
-import React, { FC, useMemo, useState, useEffect } from "react"
+import { FC, useEffect, useMemo, useState } from "react"
 import { HashRouter as Router, Route, Routes } from "react-router-dom"
 
+import { StorageErrorNotifier } from "./StorageErrorNotifier"
 import { StudyDetail } from "./StudyDetail"
 import { StudyList } from "./StudyList"
 
@@ -42,6 +43,7 @@ export const App: FC = () => {
       <CssBaseline />
       <Box>
         <SnackbarProvider maxSnack={3}>
+          <StorageErrorNotifier />
           <Router>
             <Routes>
               <Route
@@ -49,7 +51,7 @@ export const App: FC = () => {
                 element={<StudyList toggleColorMode={toggleColorMode} />}
               />
               <Route
-                path=":idx"
+                path="study/:studyId"
                 element={<StudyDetail toggleColorMode={toggleColorMode} />}
               />
             </Routes>

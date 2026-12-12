@@ -11,7 +11,7 @@ import {
   Typography,
   useTheme,
 } from "@mui/material"
-import React, {
+import {
   ChangeEventHandler,
   DragEventHandler,
   FC,
@@ -25,10 +25,6 @@ import { StudyDetail, Trial } from "../../types/optuna"
 import { ArtifactCardMedia } from "./ArtifactCardMedia"
 import { useDeleteArtifactDialog } from "./DeleteArtifactDialog"
 import { isTableArtifact, useTableArtifactModal } from "./TableArtifactViewer"
-import {
-  isThreejsArtifact,
-  useThreejsArtifactModal,
-} from "./ThreejsArtifactViewer"
 
 export const getTrialArtifactUrlPath = (
   baseUrlPath: string,
@@ -58,8 +54,6 @@ export const ArtifactCards: FC<{
   const artifactBaseUrl = useArtifactBaseUrlPath()
   const [openDeleteArtifactDialog, renderDeleteArtifactDialog] =
     useDeleteArtifactDialog()
-  const [openThreejsArtifactModal, renderThreejsArtifactModal] =
-    useThreejsArtifactModal()
   const [openTableArtifactModal, renderTableArtifactModal] =
     useTableArtifactModal()
 
@@ -100,12 +94,11 @@ export const ArtifactCards: FC<{
               sx={{
                 marginBottom: theme.spacing(2),
                 width: width,
+                minHeight: `calc(${height} + ${theme.spacing(6)})`,
                 margin: theme.spacing(0, 1, 1, 0),
-                display: studyOrTrial.type === "trial" ? "flex" : undefined,
-                flexDirection:
-                  studyOrTrial.type === "trial" ? "column" : undefined,
-                alignItems:
-                  studyOrTrial.type === "trial" ? "center" : undefined,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "stretch",
                 border:
                   studyOrTrial.type === "study"
                     ? `1px solid ${theme.palette.divider}`
@@ -121,52 +114,29 @@ export const ArtifactCards: FC<{
                 sx={{
                   display: "flex",
                   flexDirection: "row",
+                  alignItems: "center",
+                  boxSizing: "border-box",
+                  mt: "auto",
                   padding: `${theme.spacing(1)} !important`,
+                  width: "100%",
                 }}
               >
                 <Typography
                   sx={{
                     p: theme.spacing(0.5, 0),
                     flexGrow: 1,
-                    wordBreak:
-                      studyOrTrial.type === "trial" ? "break-all" : undefined,
-                    maxWidth:
-                      studyOrTrial.type === "trial"
-                        ? `calc(100% - ${theme.spacing(
-                            4 +
-                              (isThreejsArtifact(artifact) ? 4 : 0) +
-                              (isArtifactModifiable ? 4 : 0)
-                          )})`
-                        : `calc(100% - ${
-                            isThreejsArtifact(artifact)
-                              ? theme.spacing(12)
-                              : theme.spacing(8)
-                          })`,
-                    wordWrap:
-                      studyOrTrial.type === "study" ? "break-word" : undefined,
+                    minWidth: 0,
+                    overflowWrap: "anywhere",
                   }}
                 >
                   {artifact.filename}
                 </Typography>
-                {isThreejsArtifact(artifact) ? (
-                  <IconButton
-                    aria-label="show artifact 3d model"
-                    size="small"
-                    color="inherit"
-                    sx={{ margin: "auto 0" }}
-                    onClick={() => {
-                      openThreejsArtifactModal(urlPath, artifact)
-                    }}
-                  >
-                    <FullscreenIcon />
-                  </IconButton>
-                ) : null}
                 {isTableArtifact(artifact) ? (
                   <IconButton
                     aria-label="show artifact table"
                     size="small"
                     color="inherit"
-                    sx={{ margin: "auto 0" }}
+                    sx={{ flexShrink: 0 }}
                     onClick={() => {
                       openTableArtifactModal(urlPath, artifact)
                     }}
@@ -179,7 +149,7 @@ export const ArtifactCards: FC<{
                     aria-label="delete artifact"
                     size="small"
                     color="inherit"
-                    sx={{ margin: "auto 0" }}
+                    sx={{ flexShrink: 0 }}
                     onClick={() => {
                       openDeleteArtifactDialog(
                         studyOrTrial.type === "study"
@@ -205,7 +175,7 @@ export const ArtifactCards: FC<{
                   size="small"
                   color="inherit"
                   download={artifact.filename}
-                  sx={{ margin: "auto 0" }}
+                  sx={{ flexShrink: 0 }}
                   href={urlPath}
                 >
                   <DownloadIcon />
@@ -223,7 +193,6 @@ export const ArtifactCards: FC<{
         )}
       </Box>
       {renderDeleteArtifactDialog()}
-      {renderThreejsArtifactModal()}
       {renderTableArtifactModal()}
     </>
   )
