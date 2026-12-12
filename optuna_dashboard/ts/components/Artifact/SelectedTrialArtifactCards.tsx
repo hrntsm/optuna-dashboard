@@ -22,6 +22,10 @@ import { StudyDetail, Trial } from "ts/types/optuna"
 import { ArtifactCardMedia } from "./ArtifactCardMedia"
 import { useDeleteArtifactDialog } from "./DeleteArtifactDialog"
 import { isTableArtifact, useTableArtifactModal } from "./TableArtifactViewer"
+import {
+  isThreejsArtifact,
+  useThreejsArtifactModal,
+} from "./ThreejsArtifactViewer"
 
 export const SelectedTrialArtifactCards: FC<{
   study: StudyDetail
@@ -30,6 +34,8 @@ export const SelectedTrialArtifactCards: FC<{
   const theme = useTheme()
   const [openDeleteArtifactDialog, renderDeleteArtifactDialog] =
     useDeleteArtifactDialog()
+  const [openThreejsArtifactModal, renderThreejsArtifactModal] =
+    useThreejsArtifactModal()
   const [openTableArtifactModal, renderTableArtifactModal] =
     useTableArtifactModal()
   const isArtifactModifiable = (trial: Trial) => {
@@ -161,6 +167,19 @@ export const SelectedTrialArtifactCards: FC<{
                 >
                   {"Trial id: " + trial.number}
                 </Typography>
+                {isThreejsArtifact(artifact) ? (
+                  <IconButton
+                    aria-label="show artifact 3d model"
+                    size="small"
+                    color="inherit"
+                    sx={{ flexShrink: 0 }}
+                    onClick={() => {
+                      openThreejsArtifactModal(urlPath, artifact)
+                    }}
+                  >
+                    <FullscreenIcon />
+                  </IconButton>
+                ) : null}
                 {isTableArtifact(artifact) ? (
                   <IconButton
                     aria-label="show artifact table"
@@ -208,6 +227,7 @@ export const SelectedTrialArtifactCards: FC<{
         })}
       </Box>
       {renderDeleteArtifactDialog()}
+      {renderThreejsArtifactModal()}
       {renderTableArtifactModal()}
     </>
   )
