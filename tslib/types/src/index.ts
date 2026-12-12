@@ -78,6 +78,7 @@ export type Trial = {
   datetime_start?: Date
   datetime_complete?: Date
   constraints: number[]
+  constraint_names?: string[]
 }
 
 export type TrialParam = {

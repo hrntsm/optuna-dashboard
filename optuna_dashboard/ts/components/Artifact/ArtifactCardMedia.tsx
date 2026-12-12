@@ -2,13 +2,27 @@ import InsertDriveFileIcon from "@mui/icons-material/InsertDriveFile"
 import { Box, CardMedia } from "@mui/material"
 import { FC } from "react"
 import { Artifact } from "ts/types/optuna"
+import {
+  ThreejsArtifactViewer,
+  isThreejsArtifact,
+} from "./ThreejsArtifactViewer"
 
 export const ArtifactCardMedia: FC<{
   artifact: Artifact
   urlPath: string
   height: string
 }> = ({ artifact, urlPath, height }) => {
-  if (artifact.mimetype.startsWith("video")) {
+  if (isThreejsArtifact(artifact)) {
+    return (
+      <ThreejsArtifactViewer
+        src={urlPath}
+        width={"100%"}
+        height={height}
+        hasGizmo={false}
+        filetype={artifact.filename.split(".").pop()}
+      />
+    )
+  } else if (artifact.mimetype.startsWith("video")) {
     return (
       <Box
         component="div"

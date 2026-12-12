@@ -40,7 +40,8 @@ export interface TrialResponse {
   user_attrs: Optuna.Attribute[]
   note: Note
   artifacts: Artifact[]
-  constraints: number[]
+  constraints: (number | "inf" | "-inf" | "nan")[]
+  constraint_names?: string[]
 }
 
 export interface PreferenceHistoryResponse {
@@ -216,7 +217,12 @@ export abstract class APIClient {
       user_attrs: response.user_attrs,
       note: response.note,
       artifacts: response.artifacts,
-      constraints: response.constraints,
+      constraints: response.constraints.map((value) => {
+        if (value === "inf") return Infinity
+        if (value === "-inf") return -Infinity
+        return value === "nan" ? Number.NaN : value
+      }),
+      constraint_names: response.constraint_names,
     }
   }
   convertPreferenceHistory(

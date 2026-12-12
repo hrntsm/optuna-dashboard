@@ -21,6 +21,9 @@ const multiValueFilter: FilterFn<Optuna.Trial> = <D extends object>(
   return !filterValue.includes(rowValue)
 }
 
+const constraintNames = (trial: Optuna.Trial) =>
+  trial.constraint_names ?? trial.constraints.map((_, i) => String(i))
+
 export const TrialTable: FC<{
   study: Optuna.Study
   selectedTrials?: number[]
@@ -96,6 +99,20 @@ export const TrialTable: FC<{
       )
     )
   }
+  for (const name of new Set(trials.flatMap(constraintNames))) {
+    columns.push(
+      columnHelper.accessor(
+        (row) => row.constraints[constraintNames(row).indexOf(name)],
+        {
+          id: `constraints_${name}`,
+          header: `Constraint ${name}`,
+          enableColumnFilter: false,
+          sortUndefined: "last",
+        }
+      )
+    )
+  }
+
   const isDynamicSpace =
     study.union_search_space.length !== study.intersection_search_space.length
 
