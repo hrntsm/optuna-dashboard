@@ -30,6 +30,66 @@ def objective(trial: optuna.trial.Trial) -> float:
     return x
 
 
+@pytest.mark.parametrize(
+    ("n_objectives", "expected_fronts"), [(1, [[], [1], [1]]), (2, [[], [1], [1, 2]])]
+)
+@pytest.mark.parametrize("constraint_format", ["legacy", "named", "mixed"])
+def test_get_constrained_study_details(
+    n_objectives: int, expected_fronts: list[list[int]], constraint_format: str
+) -> None:
+    if constraint_format != "legacy" and not hasattr(optuna.trial.Trial, "set_constraint"):
+        pytest.skip("Named constraints require Optuna 5.0")
+    study = optuna.create_study(directions=[StudyDirection.MINIMIZE] * n_objectives)
+    app = create_app(study._storage)
+    for number, violation in enumerate([1.0, 0.0, -1.0]):
+        trial = study.ask()
+        if constraint_format == "legacy" or (constraint_format == "mixed" and number == 0):
+            study._storage.set_trial_system_attr(trial._trial_id, "constraints", [violation, -2.0])
+            names = ["0", "1"]
+        else:
+            trial.set_constraint("weight", violation)
+            trial.set_constraint("cost", -2.0)
+            names = ["weight", "cost"]
+        study.tell(trial, [float(number), -float(number)][:n_objectives])
+
+        status, _, body = send_request(app, f"/api/studies/{study._study_id}", "GET")
+        assert status == 200
+        data = json.loads(body)
+        latest = data["trials"][-1]
+        assert dict(zip(latest["constraint_names"], latest["constraints"], strict=True)) == {
+            names[0]: violation,
+            names[1]: -2.0,
+        }
+        assert [t["number"] for t in data["best_trials"]] == expected_fronts[number]
+
+
+@pytest.mark.skipif(not hasattr(optuna.trial.Trial, "set_constraint"), reason="Needs Optuna 5.0")
+def test_tell_preserves_trial_constraints() -> None:
+    study = optuna.create_study()
+    trial = study.ask()
+    trial.set_constraint("width", float("inf"))
+    trial.set_constraint("height", float("-inf"))
+    app = create_app(study._storage)
+    status, _, _ = send_request(
+        app,
+        f"/api/trials/{trial._trial_id}/tell",
+        "POST",
+        body=json.dumps({"state": "Complete", "values": [1]}),
+        content_type="application/json",
+    )
+    assert status == 204
+    status, _, body = send_request(app, f"/api/studies/{study._study_id}", "GET")
+    assert status == 200
+    detail = json.loads(body)
+    completed = detail["trials"][0]
+    assert completed["state"] == "Complete"
+    assert dict(zip(completed["constraint_names"], completed["constraints"], strict=True)) == {
+        "width": "inf",
+        "height": "-inf",
+    }
+    assert detail["best_trials"] == []
+
+
 class APITestCase(TestCase):
     def test_get_study_summaries(self) -> None:
         storage = optuna.storages.InMemoryStorage()

@@ -14,6 +14,17 @@ from optuna.trial import TrialState
 def get_pareto_front_trials(
     trials: Sequence[FrozenTrial], directions: Sequence[StudyDirection]
 ) -> list[FrozenTrial]:
+    # Older Optuna versions do not consistently filter infeasible trials in Study.best_trials.
+    trials = [
+        t
+        for t in trials
+        if t.state == TrialState.COMPLETE
+        and all(c <= 0 for c in (t.system_attrs.get("constraints") or ()))
+    ]
+    if not trials:
+        return []
+    if len(directions) == 1:
+        return [min(trials, key=lambda t: _normalize_value(t.value, directions[0]))]
     if len(directions) == 2:
         return _get_pareto_front_trials_2d(trials, directions)  # Log-linear in number of trials.
     return _get_pareto_front_trials_nd(trials, directions)  # Quadratic in number of trials.
@@ -22,13 +33,9 @@ def get_pareto_front_trials(
 def _get_pareto_front_trials_2d(
     trials: Sequence[FrozenTrial], directions: Sequence[StudyDirection]
 ) -> list[FrozenTrial]:
-    trials = [trial for trial in trials if trial.state == TrialState.COMPLETE]
-
     n_trials = len(trials)
-    if n_trials == 0:
-        return []
-
-    trials.sort(
+    trials = sorted(
+        trials,
         key=lambda trial: (
             _normalize_value(trial.values[0], directions[0]),
             _normalize_value(trial.values[1], directions[1]),
@@ -52,7 +59,6 @@ def _get_pareto_front_trials_nd(
     trials: Sequence[FrozenTrial], directions: Sequence[StudyDirection]
 ) -> list[FrozenTrial]:
     pareto_front = []
-    trials = [t for t in trials if t.state == TrialState.COMPLETE]
 
     # TODO(vincent): Optimize (use the fast non dominated sort defined in the NSGA-II paper).
     for trial in trials:

@@ -210,6 +210,16 @@ def serialize_preference_history(
     return histories
 
 
+def _serialize_float(value: float) -> Union[float, Literal["nan", "inf", "-inf"]]:
+    if np.isnan(value):
+        return "nan"
+    if np.isposinf(value):
+        return "inf"
+    if np.isneginf(value):
+        return "-inf"
+    return float(value)
+
+
 def serialize_frozen_trial(
     study_id: int, trial: FrozenTrial, study_system_attrs: dict[str, Any]
 ) -> dict[str, Any]:
@@ -229,6 +239,10 @@ def serialize_frozen_trial(
         )
     trial_system_attrs: dict[str, Any] = getattr(trial, "_system_attrs", {})
     fixed_params = trial_system_attrs.get("fixed_params", {})
+    constraints = getattr(trial, "constraints", None)
+    if constraints is None:  # Optuna < 5.0
+        values = trial_system_attrs.get(CONSTRAINTS_KEY) or ()
+        constraints = {str(i): value for i, value in enumerate(values)}
     serialized = {
         "trial_id": trial._trial_id,
         "study_id": study_id,
@@ -242,22 +256,13 @@ def serialize_frozen_trial(
         "user_attrs": serialize_attrs(trial.user_attrs),
         "note": note.get_note_from_system_attrs(study_system_attrs, trial._trial_id),
         "artifacts": list_trial_artifacts(study_system_attrs, trial_system_attrs, trial),
-        "constraints": trial_system_attrs.get(CONSTRAINTS_KEY, []),
+        "constraint_names": list(constraints),
+        "constraints": [_serialize_float(value) for value in constraints.values()],
     }
 
     serialized_intermediate_values: list[IntermediateValue] = []
     for step, value in trial.intermediate_values.items():
-        serialized_value: Union[float, Literal["nan", "inf", "-inf"]]
-        if np.isnan(value):
-            serialized_value = "nan"
-        elif np.isposinf(value):
-            serialized_value = "inf"
-        elif np.isneginf(value):
-            serialized_value = "-inf"
-        else:
-            assert np.isfinite(value)
-            serialized_value = value
-        serialized_intermediate_values.append({"step": step, "value": serialized_value})
+        serialized_intermediate_values.append({"step": step, "value": _serialize_float(value)})
     serialized["intermediate_values"] = sorted(
         serialized_intermediate_values, key=lambda v: v["step"]
     )
