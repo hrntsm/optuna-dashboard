@@ -264,11 +264,10 @@ def create_app(
         # TODO(c-bata): Cache best_trials
         if is_preferential:
             best_trials = get_best_preferential_trials(study_id, storage)
-        elif len(study.directions) == 1:
-            if len([t for t in trials if t.state == TrialState.COMPLETE]) == 0:
-                best_trials = []
-            else:
-                best_trials = [storage.get_best_trial(study_id)]
+        elif hasattr(FrozenTrial, "constraints"):
+            best_trials = optuna.load_study(
+                study_name=study.study_name, storage=storage
+            ).best_trials
         else:
             best_trials = get_pareto_front_trials(trials=trials, directions=study.directions)
         (
