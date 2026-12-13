@@ -138,7 +138,9 @@ export const actionCreator = () => {
     newStudy.trials = newTrials
 
     // Update Best Trials
-    if (state === "Complete" && newStudy.directions.length === 1) {
+    const isFeasible = (trial: Trial) => trial.constraints.every((c) => c <= 0)
+    const updateBest = state === "Complete" && isFeasible(newTrial)
+    if (updateBest && newStudy.directions.length === 1) {
       // Single objective optimization
       const bestValue = newStudy.best_trials.at(0)?.values?.at(0)
       const currentValue = values?.at(0)
@@ -156,10 +158,10 @@ export const actionCreator = () => {
           newStudy.best_trials = [...newStudy.best_trials, newTrial]
         }
       }
-    } else if (state === "Complete") {
+    } else if (updateBest) {
       // Multi objective optimization
       newStudy.best_trials = getDominatedTrials(
-        newStudy.trials,
+        newStudy.trials.filter(isFeasible),
         newStudy.directions
       )
     }
