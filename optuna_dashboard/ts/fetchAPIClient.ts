@@ -44,6 +44,9 @@ export class FetchAPIClient extends APIClient {
   }
 
   private async handleResponse<T>(response: Response): Promise<T> {
+    if (response.status === 204) {
+      return undefined as T
+    }
     const data = await response.json()
 
     if (!response.ok) {
