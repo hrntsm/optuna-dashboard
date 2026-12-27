@@ -4,7 +4,7 @@ The base is Optuna Dashboard v0.21.0 (`fa6ecb50`). The upstream-facing branch `c
 
 The API returns `constraint_names` in the same order as the existing numeric `constraints` array. Optuna 5 supplies the values through `FrozenTrial.constraints` and selects the feasible best trials through `Study.best_trials`. Legacy arrays use string indices. The wheel does not create or require application-specific Journal attributes. Opening a Journal does not enforce a read-only policy. Use a copy when testing changes to archived data.
 
-The second development build for Tunny 1.6.0 uses Python package version `1.6.0.dev2`. It carries the 3DM, STL and OBJ viewer and serves the Rhino decoder from the local Dashboard. The content security policy allows the decoder to create a blob worker.
+Tunny 1.6.0 bundles optuna-dashboard `1.6.0`. It carries the 3DM, STL and OBJ viewer and serves the Rhino decoder from the local Dashboard. The content security policy allows the decoder to create a blob worker.
 
 ## Build on Windows
 
@@ -21,7 +21,7 @@ corepack pnpm --filter @optuna/optuna-dashboard run build
 $env:SOURCE_DATE_EPOCH = '315532800'
 python -m pip install build==1.6.1 setuptools==84.2.1 wheel==0.48.0
 python -m build --wheel --no-isolation
-Get-FileHash dist/optuna_dashboard-1.6.0.dev2-py3-none-any.whl
+Get-FileHash dist/optuna_dashboard-1.6.0-py3-none-any.whl
 ```
 
 ## Verify before bundling
